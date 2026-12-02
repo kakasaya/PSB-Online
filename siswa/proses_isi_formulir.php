@@ -148,7 +148,7 @@ $file_ijazah_name = mysqli_real_escape_string($koneksi, $upload_ijazah['filename
 $file_foto_name   = mysqli_real_escape_string($koneksi, $upload_foto['filename'] ?? '');
 
 if ($is_new) {
-    // Generate Nomor Pendaftaran unik: PSB-TAHUN-URUTAN (misal: PSB-2026-0001)
+    // Generate Nomor Pendaftaran unik: PSB-TAHUN-URUTAN
     $tahun = date('Y');
     $q_max = mysqli_query($koneksi, "SELECT COUNT(*) as total FROM pendaftaran");
     $row_max = mysqli_fetch_assoc($q_max);
@@ -165,14 +165,14 @@ if ($is_new) {
     } while (true);
 
     $insert_sql = "INSERT INTO pendaftaran (
-        user_id, no_pendaftaran, nisn, nik, tempat_lahir, tanggal_lahir, 
-        jenis_kelamin, alamat, nama_ayah, nama_ibu, no_hp_ortu, 
-        file_kk, file_akta, file_ijazah, file_foto, 
+        user_id, no_pendaftaran, nisn, nik, tempat_lahir, tanggal_lahir,
+        jenis_kelamin, alamat, nama_ayah, nama_ibu, no_hp_ortu,
+        file_kk, file_akta, file_ijazah, file_foto,
         status_berkas, status_kelulusan
     ) VALUES (
-        '$user_id', '$no_pendaftaran', '$nisn', '$nik', '$tempat_lahir', '$tanggal_lahir', 
-        '$jenis_kelamin', '$alamat', '$nama_ayah', '$nama_ibu', '$no_hp_ortu', 
-        '$file_kk_name', '$file_akta_name', '$file_ijazah_name', '$file_foto_name', 
+        '$user_id', '$no_pendaftaran', '$nisn', '$nik', '$tempat_lahir', '$tanggal_lahir',
+        '$jenis_kelamin', '$alamat', '$nama_ayah', '$nama_ibu', '$no_hp_ortu',
+        '$file_kk_name', '$file_akta_name', '$file_ijazah_name', '$file_foto_name',
         'pending', 'pending'
     )";
 
@@ -187,10 +187,10 @@ if ($is_new) {
     }
 } else {
     // Update data pendaftaran
-    // Jika status berkas sebelumnya 'revisi', kembalikan ke 'pending' untuk diverifikasi ulang
+    // Jika status berkas sebelumnya 'revisi', kembalikan ke 'pending'
     $status_berkas_baru = ($pendaftaran['status_berkas'] === 'revisi') ? 'pending' : $pendaftaran['status_berkas'];
 
-    $update_sql = "UPDATE pendaftaran SET 
+    $update_sql = "UPDATE pendaftaran SET
         nisn = '$nisn',
         nik = '$nik',
         tempat_lahir = '$tempat_lahir',
