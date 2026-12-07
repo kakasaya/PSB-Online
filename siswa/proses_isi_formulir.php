@@ -93,16 +93,46 @@ function proses_upload_file($field_name, $prefix, $user_id, $allowed_ext, $exist
         return ['status' => false, 'error' => "Format berkas $field_name tidak diizinkan. Gunakan format: $allowed_str."];
     }
 
-    // Nama file baru yang unik dan aman
-    $new_filename = $prefix . '_' . $user_id . '_' . time() . '_' . bin2hex(random_bytes(3)) . '.' . $ext;
-    $target_path = $upload_dir . $new_filename;
+    // Cek tipe MIME asli isi file (bukan hanya nama ekstensinya)
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mime = $finfo ? finfo_file($finfo, $file['tmp_name']) : '';
+    if ($finfo) {
+        finfo_close($finfo);
+    }
+
+    $mime_map = [
+        'image/jpeg'      => 'jpg',
+        'image/png'       => 'png',
+        'application/pdf' => 'pdf',
+    ];
+
+    if (!isset($mime_map[$mime]) || !in_array($mime_map[$mime], $allowed_ext)) {
+        return ['status' => false, 'error' => "Isi file $field_name tidak sesuai format yang diizinkan."];
+    }
+
+    // Khusus pas foto, pastikan file benar-benar gambar yang valid
+    if ($prefix === 'foto' && @getimagesize($file['tmp_name']) === false) {
+        return ['status' => false, 'error' => "File pas foto bukan gambar yang valid."];
+    }
+
+    // Kelompokkan ke subfolder sesuai jenis berkas (contoh: uploads/foto/, uploads/kk/)
+    $sub_dir = $upload_dir . $prefix . '/';
+    if (!is_dir($sub_dir)) {
+        mkdir($sub_dir, 0777, true);
+    }
+
+    // Nama file baru yang unik, aman, dan pakai ekstensi dari hasil cek MIME
+    $safe_ext = $mime_map[$mime];
+    $new_filename = $prefix . '_' . $user_id . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $safe_ext;
+    $relative_path = $prefix . '/' . $new_filename;
+    $target_path = $upload_dir . $relative_path;
 
     if (move_uploaded_file($file['tmp_name'], $target_path)) {
         // Hapus file lama jika ada dan file baru berhasil dipindahkan
-        if (!empty($existing_file) && file_exists($upload_dir . $existing_file) && $existing_file !== $new_filename) {
+        if (!empty($existing_file) && file_exists($upload_dir . $existing_file) && $existing_file !== $relative_path) {
             @unlink($upload_dir . $existing_file);
         }
-        return ['status' => true, 'filename' => $new_filename];
+        return ['status' => true, 'filename' => $relative_path];
     } else {
         return ['status' => false, 'error' => "Terjadi kesalahan saat memindahkan berkas $field_name ke server."];
     }
@@ -111,11 +141,13 @@ function proses_upload_file($field_name, $prefix, $user_id, $allowed_ext, $exist
 $is_new = empty($pendaftaran);
 
 $existing_kk     = $pendaftaran['file_kk'] ?? null;
+$existing_ktp    = $pendaftaran['file_ktp'] ?? null;
 $existing_akta   = $pendaftaran['file_akta'] ?? null;
 $existing_ijazah = $pendaftaran['file_ijazah'] ?? null;
 $existing_foto   = $pendaftaran['file_foto'] ?? null;
 
 $upload_kk     = proses_upload_file('file_kk', 'kk', $user_id, ['pdf', 'jpg', 'jpeg', 'png'], $existing_kk, $is_new);
+$upload_ktp    = proses_upload_file('file_ktp', 'ktp', $user_id, ['pdf', 'jpg', 'jpeg', 'png'], $existing_ktp, $is_new);
 $upload_akta   = proses_upload_file('file_akta', 'akta', $user_id, ['pdf', 'jpg', 'jpeg', 'png'], $existing_akta, $is_new);
 $upload_ijazah = proses_upload_file('file_ijazah', 'ijazah', $user_id, ['pdf', 'jpg', 'jpeg', 'png'], $existing_ijazah, $is_new);
 $upload_foto   = proses_upload_file('file_foto', 'foto', $user_id, ['jpg', 'jpeg', 'png'], $existing_foto, $is_new);
@@ -123,6 +155,11 @@ $upload_foto   = proses_upload_file('file_foto', 'foto', $user_id, ['jpg', 'jpeg
 // Cek error upload
 if (!$upload_kk['status']) {
     $_SESSION['pesan-gagal'] = "Kartu Keluarga: " . $upload_kk['error'];
+    header("Location: isi_formulir.php");
+    exit();
+}
+if (!$upload_ktp['status']) {
+    $_SESSION['pesan-gagal'] = "KTP Orang Tua: " . $upload_ktp['error'];
     header("Location: isi_formulir.php");
     exit();
 }
@@ -143,6 +180,7 @@ if (!$upload_foto['status']) {
 }
 
 $file_kk_name     = mysqli_real_escape_string($koneksi, $upload_kk['filename'] ?? '');
+$file_ktp_name    = mysqli_real_escape_string($koneksi, $upload_ktp['filename'] ?? '');
 $file_akta_name   = mysqli_real_escape_string($koneksi, $upload_akta['filename'] ?? '');
 $file_ijazah_name = mysqli_real_escape_string($koneksi, $upload_ijazah['filename'] ?? '');
 $file_foto_name   = mysqli_real_escape_string($koneksi, $upload_foto['filename'] ?? '');
@@ -167,12 +205,12 @@ if ($is_new) {
     $insert_sql = "INSERT INTO pendaftaran (
         user_id, no_pendaftaran, nisn, nik, tempat_lahir, tanggal_lahir, 
         jenis_kelamin, alamat, nama_ayah, nama_ibu, no_hp_ortu, 
-        file_kk, file_akta, file_ijazah, file_foto, 
+        file_kk, file_ktp, file_akta, file_ijazah, file_foto, 
         status_berkas, status_kelulusan
     ) VALUES (
         '$user_id', '$no_pendaftaran', '$nisn', '$nik', '$tempat_lahir', '$tanggal_lahir', 
         '$jenis_kelamin', '$alamat', '$nama_ayah', '$nama_ibu', '$no_hp_ortu', 
-        '$file_kk_name', '$file_akta_name', '$file_ijazah_name', '$file_foto_name', 
+        '$file_kk_name', '$file_ktp_name', '$file_akta_name', '$file_ijazah_name', '$file_foto_name', 
         'pending', 'pending'
     )";
 
@@ -201,6 +239,7 @@ if ($is_new) {
         nama_ibu = '$nama_ibu',
         no_hp_ortu = '$no_hp_ortu',
         file_kk = '$file_kk_name',
+        file_ktp = '$file_ktp_name',
         file_akta = '$file_akta_name',
         file_ijazah = '$file_ijazah_name',
         file_foto = '$file_foto_name',

@@ -15,10 +15,10 @@ if (isset($_GET['action']) && $_GET['action'] === 'hapus' && isset($_GET['id']))
     $id_hapus = (int)$_GET['id'];
 
     // Ambil data file untuk dihapus dari folder uploads
-    $q_berkas = mysqli_query($koneksi, "SELECT file_kk, file_akta, file_ijazah, file_foto, no_pendaftaran FROM pendaftaran WHERE id = '$id_hapus'");
+    $q_berkas = mysqli_query($koneksi, "SELECT file_kk, file_ktp, file_akta, file_ijazah, file_foto, no_pendaftaran FROM pendaftaran WHERE id = '$id_hapus'");
     if ($row_berkas = mysqli_fetch_assoc($q_berkas)) {
         $upload_dir = '../uploads/';
-        $files = [$row_berkas['file_kk'], $row_berkas['file_akta'], $row_berkas['file_ijazah'], $row_berkas['file_foto']];
+        $files = [$row_berkas['file_kk'], $row_berkas['file_ktp'], $row_berkas['file_akta'], $row_berkas['file_ijazah'], $row_berkas['file_foto']];
         foreach ($files as $f) {
             if (!empty($f) && file_exists($upload_dir . $f)) {
                 @unlink($upload_dir . $f);
@@ -63,8 +63,18 @@ if (!$data_pendaftar) {
 
 $status_berkas    = mysqli_real_escape_string($koneksi, trim($_POST['status_berkas'] ?? 'pending'));
 $catatan_revisi   = mysqli_real_escape_string($koneksi, trim($_POST['catatan_revisi'] ?? ''));
-$nilai_tes        = (int)($_POST['nilai_tes'] ?? 0);
+$nilai_tes_raw    = trim($_POST['nilai_tes'] ?? '');
 $status_kelulusan = mysqli_real_escape_string($koneksi, trim($_POST['status_kelulusan'] ?? 'pending'));
+
+$status_tes_baru  = $data_pendaftar['status_tes'] ?? 'belum';
+if ($nilai_tes_raw !== '' && is_numeric($nilai_tes_raw)) {
+    $nilai_tes = (int)$nilai_tes_raw;
+    if ($nilai_tes < 0) $nilai_tes = 0;
+    if ($nilai_tes > 100) $nilai_tes = 100;
+    $status_tes_baru = 'dinilai';
+} else {
+    $nilai_tes = (int)($data_pendaftar['nilai_tes'] ?? 0);
+}
 
 // Validasi status berkas
 $allowed_berkas = ['pending', 'revisi', 'diterima'];
@@ -84,13 +94,10 @@ if ($status_berkas === 'diterima') {
     $catatan_revisi = '';
 }
 
-// Pastikan nilai tes berada di rentang 0 - 100
-if ($nilai_tes < 0) $nilai_tes = 0;
-if ($nilai_tes > 100) $nilai_tes = 100;
-
 $update_query = "UPDATE pendaftaran SET 
     status_berkas = '$status_berkas',
     catatan_revisi = '$catatan_revisi',
+    status_tes = '$status_tes_baru',
     nilai_tes = '$nilai_tes',
     status_kelulusan = '$status_kelulusan',
     updated_at = NOW() 
