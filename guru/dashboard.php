@@ -102,7 +102,6 @@ $result_pendaftar = mysqli_query($koneksi, $query_pendaftar);
     <nav class="navbar navbar-expand-lg bg-dark navbar-dark sticky-top shadow-sm no-print">
         <div class="container-fluid px-lg-4">
             <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="dashboard.php">
-                <i class="bi bi-shield-check text-primary fs-4"></i>
                 <span>SDI Plus Nusantara</span>
             </a>
 

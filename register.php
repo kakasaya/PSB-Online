@@ -18,7 +18,7 @@
             <div class="collapse navbar-collapse" id="menuNavigasi">
                 <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
                     <li class="nav-item"><a class="nav-link" href="index.php">Beranda</a></li>
-                    <li class="nav-item"><a class="nav-link" href="cek_kelulusan.php">Cek Kelulusan</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pengumuman.php">Pengumuman</a></li>
                     <li class="nav-item"><a class="nav-link active" aria-current="page" href="register.php">Pendaftaran</a></li>
                     <li class="nav-item"><a class="btn btn-primary btn-sm ms-lg-2" href="login.php">Login</a></li>
                 </ul>

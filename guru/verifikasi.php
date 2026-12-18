@@ -89,40 +89,13 @@ $jawaban_tes = !empty($data['jawaban_tes']) ? json_decode($data['jawaban_tes'], 
     <nav class="navbar navbar-expand-lg bg-dark navbar-dark sticky-top shadow-sm">
         <div class="container">
             <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="dashboard.php">
-                <i class="bi bi-shield-check text-primary fs-4"></i>
-                <span>SDI Plus Nusantara <small class="fw-normal text-secondary fs-6">| Panel Panitia PSB</small></span>
+
+                <span>SDI Plus Nusantara</span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuNavigasi" aria-controls="menuNavigasi" aria-expanded="false" aria-label="Buka navigasi">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse" id="menuNavigasi">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link" href="dashboard.php">
-                            <i class="bi bi-speedometer2 me-1"></i> Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../cek_kelulusan.php" target="_blank">
-                            <i class="bi bi-search me-1"></i> Cek Kelulusan
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../index.php" target="_blank">
-                            <i class="bi bi-globe me-1"></i> Beranda Utama
-                        </a>
-                    </li>
-                </ul>
-                <div class="d-flex align-items-center gap-3">
-                    <div class="text-end text-white d-none d-md-block">
-                        <div class="fw-semibold small"><?= htmlspecialchars($_SESSION['nama_lengkap'] ?? 'Panitia PSB') ?></div>
-                        <span class="badge bg-primary">Guru / Admin</span>
-                    </div>
-                    <a href="../logout.php" class="btn btn-outline-danger btn-sm" onclick="return confirm('Apakah Anda yakin ingin keluar?');">
-                        <i class="bi bi-box-arrow-right me-1"></i> Keluar
-                    </a>
-                </div>
-            </div>
+
         </div>
     </nav>
 

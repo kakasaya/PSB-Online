@@ -21,7 +21,7 @@ $query = "SELECT u.nama_lengkap, u.email, p.*
 $result = mysqli_query($koneksi, $query);
 $data = mysqli_fetch_assoc($result);
 
-$is_registered = !empty($data['no_pendaftaran']);
+$is_registered = isset($data['no_pendaftaran']);
 $is_locked = ($is_registered && $data['status_berkas'] === 'diterima');
 ?>
 <!DOCTYPE html>

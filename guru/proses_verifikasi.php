@@ -20,7 +20,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'hapus' && isset($_GET['id']))
         $upload_dir = '../uploads/';
         $files = [$row_berkas['file_kk'], $row_berkas['file_ktp'], $row_berkas['file_akta'], $row_berkas['file_ijazah'], $row_berkas['file_foto']];
         foreach ($files as $f) {
-            if (!empty($f) && file_exists($upload_dir . $f)) {
+            if (isset($f) && file_exists($upload_dir . $f)) {
                 @unlink($upload_dir . $f);
             }
         }

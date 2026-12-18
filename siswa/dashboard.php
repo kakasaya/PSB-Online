@@ -11,7 +11,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'siswa') {
 }
 
 $user_id = $_SESSION['user_id'];
-$nama_user = $_SESSION['nama_lengkap'] ?? 'Siswa';
+$nama_user = $_SESSION['nama_lengkap'];
 
 // Ambil data user & pendaftaran
 $query = "SELECT u.nama_lengkap, u.email, u.created_at AS tgl_buat_akun, p.* 
@@ -402,7 +402,7 @@ $sudah_tes = ($status_tes === 'sudah' || $sudah_dinilai);
                                     <div class="data-label">Tempat, Tanggal Lahir</div>
                                     <div class="data-value">
                                         <?= htmlspecialchars($data['tempat_lahir'] ?: '-') ?>,
-                                        <?= !empty($data['tanggal_lahir']) ? date('d F Y', strtotime($data['tanggal_lahir'])) : '-' ?>
+                                        <?= isset($data['tanggal_lahir']) ? date('d F Y', strtotime($data['tanggal_lahir'])) : '-' ?>
                                     </div>
                                 </div>
                                 <div class="col-sm-6">
@@ -414,7 +414,7 @@ $sudah_tes = ($status_tes === 'sudah' || $sudah_dinilai);
 
                                 <div class="col-12">
                                     <div class="data-label">Alamat Lengkap</div>
-                                    <div class="data-value"><?= nl2br(htmlspecialchars($data['alamat'] ?: '-')) ?></div>
+                                    <div class="data-value"><?= htmlspecialchars($data['alamat'] ?: '-') ?></div>
                                 </div>
 
                                 <div class="col-12">
@@ -460,7 +460,7 @@ $sudah_tes = ($status_tes === 'sudah' || $sudah_dinilai);
                         <div class="card-body p-4">
                             <!-- Foto Calon Siswa -->
                             <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3 mb-3">
-                                <?php if (!empty($data['file_foto'])): ?>
+                                <?php if (isset($data['file_foto'])): ?>
                                     <img src="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=foto" alt="Pas Foto Siswa" class="rounded border shadow-sm" style="width: 70px; height: 95px; object-fit: cover;">
                                 <?php else: ?>
                                     <div class="rounded border bg-white d-flex align-items-center justify-content-center text-muted" style="width: 70px; height: 95px;">
@@ -470,7 +470,7 @@ $sudah_tes = ($status_tes === 'sudah' || $sudah_dinilai);
                                 <div>
                                     <span class="data-label">Foto Profil / Pas Foto (3x4)</span>
                                     <div class="mt-1">
-                                        <?php if (!empty($data['file_foto'])): ?>
+                                        <?php if (isset($data['file_foto'])): ?>
                                             <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=foto" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2">
                                                 <i class="bi bi-eye me-1"></i> Lihat Foto
                                             </a>
@@ -490,11 +490,11 @@ $sudah_tes = ($status_tes === 'sudah' || $sudah_dinilai);
                                         <div>
                                             <div class="fw-semibold">Kartu Keluarga (KK)</div>
                                             <small class="text-muted">
-                                                <?= !empty($data['file_kk']) ? 'Berkas tersimpan' : 'Belum diunggah' ?>
+                                                <?= isset($data['file_kk']) && isset($data['file_kk']) ? 'Berkas tersimpan' : 'Belum diunggah' ?>
                                             </small>
                                         </div>
                                     </div>
-                                    <?php if (!empty($data['file_kk'])): ?>
+                                    <?php if (isset($data['file_kk'])): ?>
                                         <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=kk" target="_blank" class="btn btn-sm btn-light border">
                                             <i class="bi bi-box-arrow-up-right me-1"></i> Buka
                                         </a>
@@ -510,11 +510,11 @@ $sudah_tes = ($status_tes === 'sudah' || $sudah_dinilai);
                                         <div>
                                             <div class="fw-semibold">KTP Orang Tua / Wali</div>
                                             <small class="text-muted">
-                                                <?= !empty($data['file_ktp']) ? 'Berkas tersimpan' : 'Belum diunggah' ?>
+                                                <?= isset($data['file_ktp']) ? 'Berkas tersimpan' : 'Belum diunggah' ?>
                                             </small>
                                         </div>
                                     </div>
-                                    <?php if (!empty($data['file_ktp'])): ?>
+                                    <?php if (isset($data['file_ktp'])): ?>
                                         <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=ktp" target="_blank" class="btn btn-sm btn-light border">
                                             <i class="bi bi-box-arrow-up-right me-1"></i> Buka
                                         </a>
@@ -530,11 +530,11 @@ $sudah_tes = ($status_tes === 'sudah' || $sudah_dinilai);
                                         <div>
                                             <div class="fw-semibold">Akta Kelahiran</div>
                                             <small class="text-muted">
-                                                <?= !empty($data['file_akta']) ? 'Berkas tersimpan' : 'Belum diunggah' ?>
+                                                <?= isset($data['file_akta']) ? 'Berkas tersimpan' : 'Belum diunggah' ?>
                                             </small>
                                         </div>
                                     </div>
-                                    <?php if (!empty($data['file_akta'])): ?>
+                                    <?php if (isset($data['file_akta'])): ?>
                                         <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=akta" target="_blank" class="btn btn-sm btn-light border">
                                             <i class="bi bi-box-arrow-up-right me-1"></i> Buka
                                         </a>
@@ -550,11 +550,11 @@ $sudah_tes = ($status_tes === 'sudah' || $sudah_dinilai);
                                         <div>
                                             <div class="fw-semibold">Ijazah / SKL</div>
                                             <small class="text-muted">
-                                                <?= !empty($data['file_ijazah']) ? 'Berkas tersimpan' : 'Belum diunggah' ?>
+                                                <?= isset($data['file_ijazah']) ? 'Berkas tersimpan' : 'Belum diunggah' ?>
                                             </small>
                                         </div>
                                     </div>
-                                    <?php if (!empty($data['file_ijazah'])): ?>
+                                    <?php if (isset($data['file_ijazah'])): ?>
                                         <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=ijazah" target="_blank" class="btn btn-sm btn-light border">
                                             <i class="bi bi-box-arrow-up-right me-1"></i> Buka
                                         </a>

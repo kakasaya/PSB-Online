@@ -18,7 +18,7 @@
             <div class="collapse navbar-collapse" id="menuNavigasi">
                 <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
                     <li class="nav-item"><a class="nav-link active" aria-current="page" href="index.php">Beranda</a></li>
-                    <li class="nav-item"><a class="nav-link" href="cek_kelulusan.php">Cek Kelulusan</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pengumuman.php">Pengumuman</a></li>
                     <li class="nav-item"><a class="nav-link" href="register.php">Pendaftaran</a></li>
                     <li class="nav-item"><a class="btn btn-primary btn-sm ms-lg-2" href="login.php">Login</a></li>
                 </ul>
@@ -38,7 +38,7 @@
                     </p>
                     <div class="d-flex flex-wrap gap-2 mt-4">
                         <a class="btn btn-primary btn-lg" href="register.php">Daftar Sekarang</a>
-                        <a class="btn btn-outline-primary btn-lg" href="cek_kelulusan.php">Cek Kelulusan</a>
+                        <a class="btn btn-outline-primary btn-lg" href="pengumuman.php">Lihat Pengumuman</a>
                     </div>
                 </div>
                 <div class="col-lg-5">
@@ -63,7 +63,7 @@
                                 <span class="badge rounded-pill text-bg-primary align-self-start">3</span>
                                 <div>
                                     <h3 class="h6 mb-1">Cek hasil seleksi</h3>
-                                    <p class="text-body-secondary mb-0">Lihat informasi kelulusan melalui menu cek kelulusan.</p>
+                                    <p class="text-body-secondary mb-0">Lihat informasi kelulusan melalui menu pengumuman.</p>
                                 </div>
                             </div>
                             <div class="d-flex gap-3 mb-3">
