@@ -18,9 +18,9 @@
             <div class="collapse navbar-collapse" id="menuNavigasi">
                 <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
                     <li class="nav-item"><a class="nav-link active" aria-current="page" href="index.php">Beranda</a></li>
-                    <li class="nav-item"><a class="nav-link" href="pengumuman.php">Pengumuman</a></li>
-                    <li class="nav-item"><a class="nav-link" href="register.php">Pendaftaran</a></li>
-                    <li class="nav-item"><a class="btn btn-primary btn-sm ms-lg-2" href="login.php">Login</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pengumuman.php" target="_blank">Pengumuman</a></li>
+                    <li class="nav-item"><a class="nav-link" href="register.php" target="_blank">Pendaftaran</a></li>
+                    <li class="nav-item"><a class="btn btn-primary btn-sm ms-lg-2" href="login.php" target="_blank">Login</a></li>
                 </ul>
             </div>
         </div>
@@ -30,15 +30,15 @@
         <section class="container py-5">
             <div class="row align-items-center g-4 py-lg-5">
                 <div class="col-lg-7">
-                    <span class="badge text-bg-primary-subtle text-primary mb-3">Penerimaan Santri Baru</span>
+                    <p class="fw-bold text-bg-primary-subtle text-primary mb-3">Penerimaan Santri Baru</p>
                     <h1 class="display-5 fw-bold">Langkah awal menuju masa depan yang berilmu.</h1>
                     <p class="lead text-body-secondary mt-3">
                         Selamat datang di layanan Penerimaan Peserta Didik Baru Online SDI Plus Nusantara.
                         Daftarkan diri, lengkapi data, dan ikuti informasi seleksi dengan mudah.
                     </p>
                     <div class="d-flex flex-wrap gap-2 mt-4">
-                        <a class="btn btn-primary btn-lg" href="register.php">Daftar Sekarang</a>
-                        <a class="btn btn-outline-primary btn-lg" href="pengumuman.php">Lihat Pengumuman</a>
+                        <a class="btn btn-primary btn-lg" href="register.php" target="_blank">Daftar Sekarang</a>
+                        <a class="btn btn-outline-primary btn-lg" href="pengumuman.php" target="_blank">Lihat Pengumuman</a>
                     </div>
                 </div>
                 <div class="col-lg-5">
@@ -138,18 +138,18 @@
                     <h2 class="h5 mb-1">Sudah mendaftar?</h2>
                     <p class="text-body-secondary mb-0">Masuk untuk melanjutkan proses penerimaan santri baru.</p>
                 </div>
-                <a class="btn btn-outline-primary" href="login.php">Masuk ke Akun</a>
+                <a class="btn btn-outline-primary" href="login.php" target="_blank">Masuk ke Akun</a>
             </div>
         </section>
     </main>
-   
+
     <section class="container py-4">
         <div class="text-center">
             <h2 class="fw-bold">Kontak Sekolah</h2>
             <p class="text-body-secondary">
                 SDI Plus Nusantara
             </p>
-            <p class="mb-1">📍 Alamat: Jl. Indonesia | 📞 Telepon: 0856-5689-8539 | ✉️ Email: sdiplusnusantara@gmail.com  </p>
+            <p class="mb-1">📍 Alamat: Jl. Indonesia | 📞 Telepon: 0856-5689-8539 | ✉️ Email: sdiplusnusantara@gmail.com </p>
         </div>
     </section>
 

@@ -51,10 +51,7 @@ $hasil_pengumuman = mysqli_query($koneksi, $sql);
             </button>
             <div class="collapse navbar-collapse" id="menuNavigasi">
                 <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-                    <li class="nav-item"><a class="nav-link" href="index.php">Beranda</a></li>
-                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="pengumuman.php">Pengumuman</a></li>
-                    <li class="nav-item"><a class="nav-link" href="register.php">Pendaftaran</a></li>
-                    <li class="nav-item"><a class="btn btn-primary btn-sm ms-lg-2" href="login.php">Login</a></li>
+                    <li class="nav-item"><a class="btn btn-primary btn-sm ms-lg-2" href="index.php" target="_blank">Kembali ke Beranda</a></li>
                 </ul>
             </div>
         </div>

@@ -17,10 +17,7 @@
             </button>
             <div class="collapse navbar-collapse" id="menuNavigasi">
                 <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-                    <li class="nav-item"><a class="nav-link" href="index.php">Beranda</a></li>
-                    <li class="nav-item"><a class="nav-link" href="pengumuman.php">Pengumuman</a></li>
-                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="register.php">Pendaftaran</a></li>
-                    <li class="nav-item"><a class="btn btn-primary btn-sm ms-lg-2" href="login.php">Login</a></li>
+                    <li class="nav-item"><a class="btn btn-primary btn-sm ms-lg-2" href="login.php" target="_blank">Login</a></li>
                 </ul>
             </div>
         </div>
@@ -30,7 +27,7 @@
         <div class="row justify-content-center">
             <div class="col-lg-8 col-xl-7">
                 <div class="text-center mb-4">
-                    <span class="badge text-bg-primary-subtle text-primary mb-2">Penerimaan Santri Baru</span>
+                    <span class="fw-bold text-bg-primary-subtle text-primary mb-3">Penerimaan Santri Baru</span>
                     <h1 class="h2 fw-bold">Formulir Pendaftaran</h1>
                     <p class="text-body-secondary">Lengkapi data berikut dan buat akun untuk melanjutkan proses pendaftaran.</p>
                 </div>
@@ -50,10 +47,15 @@
                             <div class="mb-4">
                                 <label for="password" class="form-label">Kata sandi</label>
                                 <input type="password" class="form-control" id="password" name="password" autocomplete="new-password" minlength="8" required>
-                                <div class="form-text">Gunakan minimal 8 karakter.</div>
                             </div>
-                            <button type="submit" class="btn btn-primary w-100">Daftar</button>
+                            <div class="mb-4">
+                                <label for="konfirmasi_password" class="form-label">Konfirmasi kata sandi</label>
+                                <input type="password" class="form-control" id="konfirmasi_password" name="konfirmasi_password" autocomplete="new-password" minlength="8" required>
+                                <div class="form-text mb-3">Gunakan minimal 8 karakter.</div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100" alert="">Daftar</button>
                         </form>
+                        <p class="text-center text-body-secondary mt-3">Sudah punya akun? <a href="login.php" class="text-decoration-none">Masuk di sini</a></p>
                     </div>
                 </div>
             </div>

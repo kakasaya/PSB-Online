@@ -17,10 +17,7 @@
             </button>
             <div class="collapse navbar-collapse" id="menuNavigasi">
                 <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-                    <li class="nav-item"><a class="nav-link" href="index.php">Beranda</a></li>
-                    <li class="nav-item"><a class="nav-link" href="pengumuman.php">Pengumuman</a></li>
-                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="register.php">Pendaftaran</a></li>
-                    <li class="nav-item"><a class="btn btn-primary btn-sm ms-lg-2" href="login.php">Login</a></li>
+                    <li class="nav-item"><a class="btn btn-primary btn-sm ms-lg-2" href="register.php" target="_blank">Daftar</a></li>
                 </ul>
             </div>
         </div>
@@ -30,19 +27,18 @@
             <div class="card-body p-4 p-md-5">
                 <h1 class="h3 text-center mb-2">Masuk</h1>
                 <p class="text-body-secondary text-center mb-4">Silakan masuk ke akun PSB Online SDI Plus Nusantara Anda.</p>
-
-                <form action="proses_login.php" method="post">
-                    <?php
-                    session_start();
-                    if (isset($_SESSION['pesan-gagal'])) {
-                        echo '<div class="alert alert-danger alert-dismissible fade show" 
+                <?php
+                session_start();
+                if (isset($_SESSION['pesan-gagal'])) {
+                    echo '<div class="alert alert-danger alert-dismissible fade show" 
                             role="alert">';
-                        echo $_SESSION['pesan-gagal'];
-                        echo '<button type="button" class="btn-close" data-bs-dismiss="alert" 
+                    echo $_SESSION['pesan-gagal'];
+                    echo '<button type="button" class="btn-close" data-bs-dismiss="alert" 
                             aria-label="Close"></button>';
-                        echo '</div>';
-                        unset($_SESSION['pesan-gagal']);
-                    } ?>
+                    echo '</div>';
+                    unset($_SESSION['pesan-gagal']);
+                } ?>
+                <form action="proses_login.php" method="post">
                     <div class="mb-3">
                         <label for="username" class="form-label">Email</label>
                         <input type="email" class="form-control" id="username" name="username" autocomplete="username" required>
@@ -53,9 +49,13 @@
                     </div>
                     <button type="submit" class="btn btn-primary w-100">Masuk</button>
                 </form>
+                <p class="text-center text-body-secondary mt-3">
+                    Belum punya akun? <a href="register.php" class="text-decoration-none" target="_blank">Daftar di sini</a>
+                </p>
             </div>
         </div>
     </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>
