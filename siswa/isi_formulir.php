@@ -21,7 +21,7 @@ $query = "SELECT u.nama_lengkap, u.email, p.*
 $result = mysqli_query($koneksi, $query);
 $data = mysqli_fetch_assoc($result);
 
-$is_registered = !empty($data['no_pendaftaran']);
+$is_registered = isset($data['no_pendaftaran']);
 $is_locked = ($is_registered && $data['status_berkas'] === 'diterima');
 ?>
 <!DOCTYPE html>
@@ -299,7 +299,7 @@ $is_locked = ($is_registered && $data['status_berkas'] === 'diterima');
                         <!-- 1. File Kartu Keluarga (KK) -->
                         <div class="col-md-6">
                             <label for="file_kk" class="form-label fw-semibold">
-                                Scan Kartu Keluarga (KK) <?= empty($data['file_kk']) ? '<span class="required-asterisk">*</span>' : '' ?>
+                                Scan / Foto Kartu Keluarga (KK) <?= empty($data['file_kk']) ? '<span class="required-asterisk">*</span>' : '' ?>
                             </label>
                             <input type="file" class="form-control" id="file_kk" name="file_kk"
                                 accept=".pdf,.jpg,.jpeg,.png"
@@ -308,9 +308,9 @@ $is_locked = ($is_registered && $data['status_berkas'] === 'diterima');
                                 <div class="file-preview-card mt-2 d-flex align-items-center justify-content-between">
                                     <div class="d-flex align-items-center gap-2 text-truncate">
                                         <i class="bi bi-file-earmark-check-fill text-success fs-5"></i>
-                                        <span class="small text-truncate" title="<?= htmlspecialchars($data['file_kk']) ?>"><?= htmlspecialchars($data['file_kk']) ?></span>
+                                        <span class="small text-truncate">Berkas KK tersimpan</span>
                                     </div>
-                                    <a href="../uploads/<?= htmlspecialchars($data['file_kk']) ?>" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2 text-nowrap">
+                                    <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=kk" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2 text-nowrap">
                                         <i class="bi bi-eye me-1"></i> Lihat
                                     </a>
                                 </div>
@@ -318,10 +318,32 @@ $is_locked = ($is_registered && $data['status_berkas'] === 'diterima');
                             <div class="form-text">Pastikan seluruh data anggota keluarga terbaca jelas.</div>
                         </div>
 
-                        <!-- 2. File Akta Kelahiran -->
+                        <!-- 2. File KTP Orang Tua / Wali -->
+                        <div class="col-md-6">
+                            <label for="file_ktp" class="form-label fw-semibold">
+                                Scan / Foto KTP Orang Tua / Wali <?= empty($data['file_ktp']) ? '<span class="required-asterisk">*</span>' : '' ?>
+                            </label>
+                            <input type="file" class="form-control" id="file_ktp" name="file_ktp"
+                                accept=".pdf,.jpg,.jpeg,.png"
+                                <?= empty($data['file_ktp']) ? 'required' : '' ?> <?= $is_locked ? 'disabled' : '' ?>>
+                            <?php if (!empty($data['file_ktp'])): ?>
+                                <div class="file-preview-card mt-2 d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center gap-2 text-truncate">
+                                        <i class="bi bi-file-earmark-check-fill text-success fs-5"></i>
+                                        <span class="small text-truncate">Berkas KTP tersimpan</span>
+                                    </div>
+                                    <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=ktp" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2 text-nowrap">
+                                        <i class="bi bi-eye me-1"></i> Lihat
+                                    </a>
+                                </div>
+                            <?php endif; ?>
+                            <div class="form-text">Foto atau scan KTP Ayah/Ibu/Wali yang masih berlaku.</div>
+                        </div>
+
+                        <!-- 3. File Akta Kelahiran -->
                         <div class="col-md-6">
                             <label for="file_akta" class="form-label fw-semibold">
-                                Scan Akta Kelahiran <?= empty($data['file_akta']) ? '<span class="required-asterisk">*</span>' : '' ?>
+                                Scan / Foto Akta Kelahiran <?= empty($data['file_akta']) ? '<span class="required-asterisk">*</span>' : '' ?>
                             </label>
                             <input type="file" class="form-control" id="file_akta" name="file_akta"
                                 accept=".pdf,.jpg,.jpeg,.png"
@@ -330,9 +352,9 @@ $is_locked = ($is_registered && $data['status_berkas'] === 'diterima');
                                 <div class="file-preview-card mt-2 d-flex align-items-center justify-content-between">
                                     <div class="d-flex align-items-center gap-2 text-truncate">
                                         <i class="bi bi-file-earmark-check-fill text-success fs-5"></i>
-                                        <span class="small text-truncate" title="<?= htmlspecialchars($data['file_akta']) ?>"><?= htmlspecialchars($data['file_akta']) ?></span>
+                                        <span class="small text-truncate">Berkas Akta tersimpan</span>
                                     </div>
-                                    <a href="../uploads/<?= htmlspecialchars($data['file_akta']) ?>" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2 text-nowrap">
+                                    <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=akta" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2 text-nowrap">
                                         <i class="bi bi-eye me-1"></i> Lihat
                                     </a>
                                 </div>
@@ -340,7 +362,7 @@ $is_locked = ($is_registered && $data['status_berkas'] === 'diterima');
                             <div class="form-text">Scan Akta Kelahiran asli dari Disdukcapil.</div>
                         </div>
 
-                        <!-- 3. File Ijazah / SKL -->
+                        <!-- 4. File Ijazah / SKL -->
                         <div class="col-md-6">
                             <label for="file_ijazah" class="form-label fw-semibold">
                                 Scan Ijazah / Surat Keterangan Lulus (SKL) <?= empty($data['file_ijazah']) ? '<span class="required-asterisk">*</span>' : '' ?>
@@ -352,9 +374,9 @@ $is_locked = ($is_registered && $data['status_berkas'] === 'diterima');
                                 <div class="file-preview-card mt-2 d-flex align-items-center justify-content-between">
                                     <div class="d-flex align-items-center gap-2 text-truncate">
                                         <i class="bi bi-file-earmark-check-fill text-success fs-5"></i>
-                                        <span class="small text-truncate" title="<?= htmlspecialchars($data['file_ijazah']) ?>"><?= htmlspecialchars($data['file_ijazah']) ?></span>
+                                        <span class="small text-truncate">Berkas Ijazah/SKL tersimpan</span>
                                     </div>
-                                    <a href="../uploads/<?= htmlspecialchars($data['file_ijazah']) ?>" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2 text-nowrap">
+                                    <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=ijazah" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2 text-nowrap">
                                         <i class="bi bi-eye me-1"></i> Lihat
                                     </a>
                                 </div>
@@ -362,22 +384,26 @@ $is_locked = ($is_registered && $data['status_berkas'] === 'diterima');
                             <div class="form-text">Ijazah TK/RA atau Surat Keterangan Lulus dari sekolah sebelumnya.</div>
                         </div>
 
-                        <!-- 4. Pas Foto 3x4 -->
+                        <!-- 5. Foto Profil / Pas Foto 3x4 -->
                         <div class="col-md-6">
                             <label for="file_foto" class="form-label fw-semibold">
-                                Pas Foto Resmi (3x4) <?= empty($data['file_foto']) ? '<span class="required-asterisk">*</span>' : '' ?>
+                                Foto Profil / Pas Foto (3x4) <?= empty($data['file_foto']) ? '<span class="required-asterisk">*</span>' : '' ?>
                             </label>
                             <input type="file" class="form-control" id="file_foto" name="file_foto"
                                 accept=".jpg,.jpeg,.png"
                                 <?= empty($data['file_foto']) ? 'required' : '' ?> <?= $is_locked ? 'disabled' : '' ?>>
+                            <div id="preview_foto_baru" class="mt-2 d-none">
+                                <img id="img_foto_baru" src="#" alt="Pratinjau Foto" class="rounded border" style="width: 60px; height: 78px; object-fit: cover;">
+                                <small class="text-primary ms-2">Pratinjau foto baru</small>
+                            </div>
                             <?php if (!empty($data['file_foto'])): ?>
                                 <div class="file-preview-card mt-2 d-flex align-items-center gap-3">
-                                    <img src="../uploads/<?= htmlspecialchars($data['file_foto']) ?>" alt="Pas Foto" class="rounded border" style="width: 50px; height: 65px; object-fit: cover;">
+                                    <img src="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=foto" alt="Pas Foto" class="rounded border" style="width: 50px; height: 65px; object-fit: cover;">
                                     <div class="flex-grow-1 text-truncate">
-                                        <div class="small fw-semibold text-truncate"><?= htmlspecialchars($data['file_foto']) ?></div>
+                                        <div class="small fw-semibold">Foto Profil</div>
                                         <span class="badge bg-success-subtle text-success small">Foto Tersimpan</span>
                                     </div>
-                                    <a href="../uploads/<?= htmlspecialchars($data['file_foto']) ?>" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2 text-nowrap">
+                                    <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=foto" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2 text-nowrap">
                                         <i class="bi bi-eye me-1"></i> Lihat
                                     </a>
                                 </div>
@@ -424,7 +450,7 @@ $is_locked = ($is_registered && $data['status_berkas'] === 'diterima');
     <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Validasi ukuran file pada sisi client (Maks 2MB)
+        // Validasi ukuran file pada sisi client (Maks 2MB) + pratinjau pas foto
         const fileInputs = document.querySelectorAll('input[type="file"]');
         fileInputs.forEach(input => {
             input.addEventListener('change', function() {
@@ -433,6 +459,13 @@ $is_locked = ($is_registered && $data['status_berkas'] === 'diterima');
                     if (fileSize > 2) {
                         alert('Ukuran file ' + this.files[0].name + ' melebihi batas maksimal 2MB (' + fileSize.toFixed(2) + ' MB). Silakan pilih file yang lebih kecil.');
                         this.value = '';
+                        return;
+                    }
+                    if (this.id === 'file_foto') {
+                        const previewBox = document.getElementById('preview_foto_baru');
+                        const previewImg = document.getElementById('img_foto_baru');
+                        previewImg.src = URL.createObjectURL(this.files[0]);
+                        previewBox.classList.remove('d-none');
                     }
                 }
             });

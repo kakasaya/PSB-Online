@@ -36,6 +36,12 @@ $no_wa = preg_replace('/[^0-9]/', '', $data['no_hp_ortu'] ?? '');
 if (str_starts_with($no_wa, '0')) {
     $no_wa = '62' . substr($no_wa, 1);
 }
+
+// Status dan jawaban tes
+$status_tes = $data['status_tes'] ?? 'belum';
+$sudah_dinilai = ($status_tes === 'dinilai' || (int)($data['nilai_tes'] ?? 0) > 0);
+$sudah_tes = ($status_tes === 'sudah' || $sudah_dinilai);
+$jawaban_tes = !empty($data['jawaban_tes']) ? json_decode($data['jawaban_tes'], true) : null;
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -56,11 +62,13 @@ if (str_starts_with($no_wa, '0')) {
             color: #6c757d;
             font-weight: 600;
         }
+
         .data-value {
             font-size: 0.95rem;
             color: #212529;
             font-weight: 500;
         }
+
         .doc-preview-card {
             border: 1px solid #e2e8f0;
             border-radius: 8px;
@@ -68,6 +76,7 @@ if (str_starts_with($no_wa, '0')) {
             background: #fff;
             transition: all 0.2s ease;
         }
+
         .doc-preview-card:hover {
             border-color: #0d6efd;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
@@ -80,40 +89,13 @@ if (str_starts_with($no_wa, '0')) {
     <nav class="navbar navbar-expand-lg bg-dark navbar-dark sticky-top shadow-sm">
         <div class="container">
             <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="dashboard.php">
-                <i class="bi bi-shield-check text-primary fs-4"></i>
-                <span>SDI Plus Nusantara <small class="fw-normal text-secondary fs-6">| Panel Panitia PSB</small></span>
+
+                <span>SDI Plus Nusantara</span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuNavigasi" aria-controls="menuNavigasi" aria-expanded="false" aria-label="Buka navigasi">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse" id="menuNavigasi">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link" href="dashboard.php">
-                            <i class="bi bi-speedometer2 me-1"></i> Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../cek_kelulusan.php" target="_blank">
-                            <i class="bi bi-search me-1"></i> Cek Kelulusan
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../index.php" target="_blank">
-                            <i class="bi bi-globe me-1"></i> Beranda Utama
-                        </a>
-                    </li>
-                </ul>
-                <div class="d-flex align-items-center gap-3">
-                    <div class="text-end text-white d-none d-md-block">
-                        <div class="fw-semibold small"><?= htmlspecialchars($_SESSION['nama_lengkap'] ?? 'Panitia PSB') ?></div>
-                        <span class="badge bg-primary">Guru / Admin</span>
-                    </div>
-                    <a href="../logout.php" class="btn btn-outline-danger btn-sm" onclick="return confirm('Apakah Anda yakin ingin keluar?');">
-                        <i class="bi bi-box-arrow-right me-1"></i> Keluar
-                    </a>
-                </div>
-            </div>
+
         </div>
     </nav>
 
@@ -152,7 +134,7 @@ if (str_starts_with($no_wa, '0')) {
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
                     <div class="d-flex align-items-center gap-3">
                         <?php if (!empty($data['file_foto'])): ?>
-                            <img src="../uploads/<?= htmlspecialchars($data['file_foto']) ?>" alt="Pas Foto" class="rounded border shadow-sm" style="width: 65px; height: 85px; object-fit: cover;">
+                            <img src="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=foto" alt="Pas Foto" class="rounded border shadow-sm" style="width: 65px; height: 85px; object-fit: cover;">
                         <?php else: ?>
                             <div class="rounded border bg-light d-flex align-items-center justify-content-center text-muted" style="width: 65px; height: 85px;">
                                 <i class="bi bi-person fs-1"></i>
@@ -162,7 +144,7 @@ if (str_starts_with($no_wa, '0')) {
                             <span class="badge bg-primary font-monospace fs-6 mb-1"><?= htmlspecialchars($data['no_pendaftaran']) ?></span>
                             <h1 class="h4 fw-bold mb-1"><?= htmlspecialchars($data['nama_lengkap']) ?></h1>
                             <p class="text-muted small mb-0">
-                                <i class="bi bi-envelope me-1"></i> <?= htmlspecialchars($data['email']) ?> &bull; 
+                                <i class="bi bi-envelope me-1"></i> <?= htmlspecialchars($data['email']) ?> &bull;
                                 <i class="bi bi-clock-history ms-1 me-1"></i> Terdaftar sejak: <?= date('d M Y, H:i', strtotime($data['updated_at'])) ?>
                             </p>
                         </div>
@@ -175,6 +157,15 @@ if (str_starts_with($no_wa, '0')) {
                             <span class="badge bg-danger fs-6 py-2 px-3"><i class="bi bi-exclamation-triangle me-1"></i> Perlu Revisi</span>
                         <?php else: ?>
                             <span class="badge bg-warning text-dark fs-6 py-2 px-3"><i class="bi bi-hourglass-split me-1"></i> Menunggu Verifikasi</span>
+                        <?php endif; ?>
+
+                        <!-- Status Tes Badge -->
+                        <?php if ($sudah_dinilai): ?>
+                            <span class="badge bg-primary-subtle text-primary border border-primary fs-6 py-2 px-3"><i class="bi bi-clipboard2-check-fill me-1"></i> Nilai Tes: <?= (int)$data['nilai_tes'] ?></span>
+                        <?php elseif ($sudah_tes): ?>
+                            <span class="badge bg-info-subtle text-info-emphasis border border-info fs-6 py-2 px-3"><i class="bi bi-hourglass-split me-1"></i> Tes: Masih Proses</span>
+                        <?php else: ?>
+                            <span class="badge bg-light text-secondary border fs-6 py-2 px-3"><i class="bi bi-pencil me-1"></i> Belum Tes</span>
                         <?php endif; ?>
 
                         <!-- Status Kelulusan Badge -->
@@ -214,7 +205,7 @@ if (str_starts_with($no_wa, '0')) {
                             <div class="col-sm-6">
                                 <div class="data-label">Tempat, Tanggal Lahir</div>
                                 <div class="data-value">
-                                    <?= htmlspecialchars($data['tempat_lahir'] ?: '-') ?>, 
+                                    <?= htmlspecialchars($data['tempat_lahir'] ?: '-') ?>,
                                     <?= !empty($data['tanggal_lahir']) ? date('d F Y', strtotime($data['tanggal_lahir'])) : '-' ?>
                                 </div>
                             </div>
@@ -229,7 +220,9 @@ if (str_starts_with($no_wa, '0')) {
                                 <div class="data-value"><?= nl2br(htmlspecialchars($data['alamat'] ?: '-')) ?></div>
                             </div>
 
-                            <div class="col-12"><hr class="my-2"></div>
+                            <div class="col-12">
+                                <hr class="my-2">
+                            </div>
 
                             <div class="col-sm-6">
                                 <div class="data-label">Nama Lengkap Ayah</div>
@@ -244,8 +237,8 @@ if (str_starts_with($no_wa, '0')) {
                                 <div class="data-value d-flex align-items-center gap-2 mt-1">
                                     <span class="fw-bold font-monospace"><?= htmlspecialchars($data['no_hp_ortu'] ?: '-') ?></span>
                                     <?php if (!empty($no_wa)): ?>
-                                        <a href="https://wa.me/<?= $no_wa ?>?text=Halo%20Bapak%2FIbu%20Wali%20dari%20<?= urlencode($data['nama_lengkap']) ?>%2C%20kami%20dari%20Panitia%20PSB%20SDI%20Plus%20Nusantara" 
-                                           target="_blank" class="btn btn-sm btn-success py-0 px-2 rounded-pill small">
+                                        <a href="https://wa.me/<?= $no_wa ?>?text=Halo%20Bapak%2FIbu%20Wali%20dari%20<?= urlencode($data['nama_lengkap']) ?>%2C%20kami%20dari%20Panitia%20PSB%20SDI%20Plus%20Nusantara"
+                                            target="_blank" class="btn btn-sm btn-success py-0 px-2 rounded-pill small">
                                             <i class="bi bi-whatsapp me-1"></i> Chat WA
                                         </a>
                                     <?php endif; ?>
@@ -269,7 +262,7 @@ if (str_starts_with($no_wa, '0')) {
                             <div class="col-md-6">
                                 <div class="doc-preview-card h-100">
                                     <div class="d-flex justify-content-between align-items-start mb-2">
-                                        <span class="fw-semibold small"><i class="bi bi-image text-primary me-1"></i> Pas Foto Resmi (3x4)</span>
+                                        <span class="fw-semibold small"><i class="bi bi-image text-primary me-1"></i> Foto Profil / Pas Foto (3x4)</span>
                                         <?php if (!empty($data['file_foto'])): ?>
                                             <span class="badge bg-success-subtle text-success small">Tersedia</span>
                                         <?php else: ?>
@@ -278,9 +271,9 @@ if (str_starts_with($no_wa, '0')) {
                                     </div>
                                     <?php if (!empty($data['file_foto'])): ?>
                                         <div class="text-center my-2">
-                                            <img src="../uploads/<?= htmlspecialchars($data['file_foto']) ?>" class="rounded border shadow-sm" style="max-height: 120px; object-fit: cover;" alt="Pas Foto">
+                                            <img src="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=foto" class="rounded border shadow-sm" style="max-height: 120px; object-fit: cover;" alt="Pas Foto">
                                         </div>
-                                        <a href="../uploads/<?= htmlspecialchars($data['file_foto']) ?>" target="_blank" class="btn btn-sm btn-outline-primary w-100 mt-2">
+                                        <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=foto" target="_blank" class="btn btn-sm btn-outline-primary w-100 mt-2">
                                             <i class="bi bi-eye me-1"></i> Buka Foto Asli
                                         </a>
                                     <?php else: ?>
@@ -302,9 +295,9 @@ if (str_starts_with($no_wa, '0')) {
                                     </div>
                                     <?php if (!empty($data['file_kk'])): ?>
                                         <div class="p-2 bg-light rounded text-truncate small mb-2 text-muted" title="<?= htmlspecialchars($data['file_kk']) ?>">
-                                            <i class="bi bi-paperclip me-1"></i> <?= htmlspecialchars($data['file_kk']) ?>
+                                            <i class="bi bi-paperclip me-1"></i> <?= htmlspecialchars(basename($data['file_kk'])) ?>
                                         </div>
-                                        <a href="../uploads/<?= htmlspecialchars($data['file_kk']) ?>" target="_blank" class="btn btn-sm btn-outline-success w-100 mt-3">
+                                        <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=kk" target="_blank" class="btn btn-sm btn-outline-success w-100 mt-3">
                                             <i class="bi bi-box-arrow-up-right me-1"></i> Periksa Dokumen KK
                                         </a>
                                     <?php else: ?>
@@ -313,7 +306,31 @@ if (str_starts_with($no_wa, '0')) {
                                 </div>
                             </div>
 
-                            <!-- 3. Akta Kelahiran -->
+                            <!-- 3. KTP Orang Tua / Wali -->
+                            <div class="col-md-6">
+                                <div class="doc-preview-card h-100">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <span class="fw-semibold small"><i class="bi bi-person-vcard text-primary me-1"></i> KTP Orang Tua / Wali</span>
+                                        <?php if (!empty($data['file_ktp'])): ?>
+                                            <span class="badge bg-success-subtle text-success small">Tersedia</span>
+                                        <?php else: ?>
+                                            <span class="badge bg-danger-subtle text-danger small">Belum ada</span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <?php if (!empty($data['file_ktp'])): ?>
+                                        <div class="p-2 bg-light rounded text-truncate small mb-2 text-muted" title="<?= htmlspecialchars($data['file_ktp']) ?>">
+                                            <i class="bi bi-paperclip me-1"></i> <?= htmlspecialchars(basename($data['file_ktp'])) ?>
+                                        </div>
+                                        <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=ktp" target="_blank" class="btn btn-sm btn-outline-primary w-100 mt-3">
+                                            <i class="bi bi-box-arrow-up-right me-1"></i> Periksa KTP Orang Tua
+                                        </a>
+                                    <?php else: ?>
+                                        <p class="text-muted small mb-0 mt-3 text-center">Calon siswa belum mengunggah KTP Orang Tua.</p>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+
+                            <!-- 4. Akta Kelahiran -->
                             <div class="col-md-6">
                                 <div class="doc-preview-card h-100">
                                     <div class="d-flex justify-content-between align-items-start mb-2">
@@ -326,9 +343,9 @@ if (str_starts_with($no_wa, '0')) {
                                     </div>
                                     <?php if (!empty($data['file_akta'])): ?>
                                         <div class="p-2 bg-light rounded text-truncate small mb-2 text-muted" title="<?= htmlspecialchars($data['file_akta']) ?>">
-                                            <i class="bi bi-paperclip me-1"></i> <?= htmlspecialchars($data['file_akta']) ?>
+                                            <i class="bi bi-paperclip me-1"></i> <?= htmlspecialchars(basename($data['file_akta'])) ?>
                                         </div>
-                                        <a href="../uploads/<?= htmlspecialchars($data['file_akta']) ?>" target="_blank" class="btn btn-sm btn-outline-info w-100 mt-3">
+                                        <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=akta" target="_blank" class="btn btn-sm btn-outline-info w-100 mt-3">
                                             <i class="bi bi-box-arrow-up-right me-1"></i> Periksa Akta Kelahiran
                                         </a>
                                     <?php else: ?>
@@ -337,7 +354,7 @@ if (str_starts_with($no_wa, '0')) {
                                 </div>
                             </div>
 
-                            <!-- 4. Ijazah / SKL -->
+                            <!-- 5. Ijazah / SKL -->
                             <div class="col-md-6">
                                 <div class="doc-preview-card h-100">
                                     <div class="d-flex justify-content-between align-items-start mb-2">
@@ -350,9 +367,9 @@ if (str_starts_with($no_wa, '0')) {
                                     </div>
                                     <?php if (!empty($data['file_ijazah'])): ?>
                                         <div class="p-2 bg-light rounded text-truncate small mb-2 text-muted" title="<?= htmlspecialchars($data['file_ijazah']) ?>">
-                                            <i class="bi bi-paperclip me-1"></i> <?= htmlspecialchars($data['file_ijazah']) ?>
+                                            <i class="bi bi-paperclip me-1"></i> <?= htmlspecialchars(basename($data['file_ijazah'])) ?>
                                         </div>
-                                        <a href="../uploads/<?= htmlspecialchars($data['file_ijazah']) ?>" target="_blank" class="btn btn-sm btn-outline-warning w-100 mt-3">
+                                        <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=ijazah" target="_blank" class="btn btn-sm btn-outline-warning w-100 mt-3">
                                             <i class="bi bi-box-arrow-up-right me-1"></i> Periksa Ijazah / SKL
                                         </a>
                                     <?php else: ?>
@@ -361,6 +378,137 @@ if (str_starts_with($no_wa, '0')) {
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Hasil Jawaban Tes Seleksi -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                        <h2 class="h6 fw-bold mb-0 text-primary d-flex align-items-center gap-2">
+                            <i class="bi bi-clipboard2-check"></i>
+                            <span>3. Hasil Jawaban Tes Seleksi</span>
+                        </h2>
+                        <?php if ($sudah_dinilai): ?>
+                            <span class="badge bg-success-subtle text-success">Sudah Dinilai (<?= (int)$data['nilai_tes'] ?>)</span>
+                        <?php elseif ($sudah_tes): ?>
+                            <span class="badge bg-info-subtle text-info-emphasis">Menunggu Penilaian Guru</span>
+                        <?php else: ?>
+                            <span class="badge bg-secondary-subtle text-secondary">Belum Mengerjakan Tes</span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="card-body p-4">
+                        <?php if (is_array($jawaban_tes)): ?>
+                            <?php
+                            $kunci = [
+                                'matematika' => '5',
+                                'huruf' => 'A',
+                                'sebelum_makan' => 'Mencuci tangan',
+                            ];
+                            $benar_obj = 0;
+                            foreach ($kunci as $k => $v) {
+                                if (($jawaban_tes[$k] ?? '') === $v) {
+                                    $benar_obj++;
+                                }
+                            }
+                            ?>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 bg-light rounded-3 mb-4 border">
+                                <div class="small text-muted">
+                                    <i class="bi bi-clock me-1"></i> Dikirim:
+                                    <strong><?= !empty($data['waktu_tes']) ? date('d M Y, H:i', strtotime($data['waktu_tes'])) . ' WIB' : '-' ?></strong>
+                                </div>
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
+                                    Soal Pilihan Ganda Benar: <?= $benar_obj ?> / 3
+                                </span>
+                            </div>
+
+                            <h3 class="h6 fw-bold text-primary mb-3">A. Jawaban Calon Santri</h3>
+                            <div class="row g-3 mb-4">
+                                <div class="col-sm-6">
+                                    <div class="data-label">1. Nama Lengkap Anak</div>
+                                    <div class="data-value"><?= htmlspecialchars($jawaban_tes['nama_anak'] ?? '-') ?></div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="data-label">2. Umur</div>
+                                    <div class="data-value"><?= htmlspecialchars($jawaban_tes['umur'] ?? '-') ?> Tahun</div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="data-label">3. Warna Kesukaan</div>
+                                    <div class="data-value"><?= htmlspecialchars($jawaban_tes['warna'] ?? '-') ?></div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="data-label">4. Hasil 2 + 3</div>
+                                    <div class="data-value">
+                                        <?= htmlspecialchars($jawaban_tes['matematika'] ?? '-') ?>
+                                        <?php if (($jawaban_tes['matematika'] ?? '') === '5'): ?>
+                                            <span class="badge bg-success-subtle text-success ms-1">Benar</span>
+                                        <?php else: ?>
+                                            <span class="badge bg-danger-subtle text-danger ms-1">Salah (5)</span>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="data-label">5. Huruf Awal APEL</div>
+                                    <div class="data-value">
+                                        <?= htmlspecialchars($jawaban_tes['huruf'] ?? '-') ?>
+                                        <?php if (($jawaban_tes['huruf'] ?? '') === 'A'): ?>
+                                            <span class="badge bg-success-subtle text-success ms-1">Benar</span>
+                                        <?php else: ?>
+                                            <span class="badge bg-danger-subtle text-danger ms-1">Salah (A)</span>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="data-label">6. Sebelum Makan</div>
+                                    <div class="data-value">
+                                        <?= htmlspecialchars($jawaban_tes['sebelum_makan'] ?? '-') ?>
+                                        <?php if (($jawaban_tes['sebelum_makan'] ?? '') === 'Mencuci tangan'): ?>
+                                            <span class="badge bg-success-subtle text-success ms-1">Benar</span>
+                                        <?php else: ?>
+                                            <span class="badge bg-danger-subtle text-danger ms-1">Salah</span>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="my-3">
+
+                            <h3 class="h6 fw-bold text-primary mb-3">B. Jawaban Orang Tua / Wali</h3>
+                            <div class="d-flex flex-column gap-3">
+                                <div>
+                                    <div class="data-label">1. Alasan memilih SDI Plus Nusantara</div>
+                                    <div class="data-value bg-light p-2 rounded mt-1"><?= nl2br(htmlspecialchars($jawaban_tes['alasan'] ?? '-')) ?></div>
+                                </div>
+                                <div>
+                                    <div class="data-label">2. Harapan terhadap pendidikan anak</div>
+                                    <div class="data-value bg-light p-2 rounded mt-1"><?= nl2br(htmlspecialchars($jawaban_tes['harapan'] ?? '-')) ?></div>
+                                </div>
+                                <div>
+                                    <div class="data-label">3. Kemampuan / karakter yang ingin dikembangkan</div>
+                                    <div class="data-value bg-light p-2 rounded mt-1"><?= nl2br(htmlspecialchars($jawaban_tes['karakter'] ?? '-')) ?></div>
+                                </div>
+                                <div>
+                                    <div class="data-label">4. Dukungan belajar di rumah</div>
+                                    <div class="data-value bg-light p-2 rounded mt-1"><?= nl2br(htmlspecialchars($jawaban_tes['dukungan'] ?? '-')) ?></div>
+                                </div>
+                                <div>
+                                    <div class="data-label">5. Kelebihan / potensi anak</div>
+                                    <div class="data-value bg-light p-2 rounded mt-1"><?= nl2br(htmlspecialchars($jawaban_tes['kelebihan'] ?? '-')) ?></div>
+                                </div>
+                                <div>
+                                    <div class="data-label">6. Kesediaan kerja sama dengan sekolah</div>
+                                    <div class="data-value mt-1">
+                                        <span class="badge <?= (($jawaban_tes['kerja_sama'] ?? '') === 'Bersedia') ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis' ?> px-3 py-2">
+                                            <?= htmlspecialchars($jawaban_tes['kerja_sama'] ?? '-') ?>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php else: ?>
+                            <div class="alert alert-light border text-muted mb-0 d-flex align-items-center gap-2">
+                                <i class="bi bi-info-circle fs-5"></i>
+                                <span>Calon santri belum mengerjakan tes seleksi online.</span>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -417,9 +565,17 @@ if (str_starts_with($no_wa, '0')) {
                                 <label for="nilai_tes" class="form-label fw-bold">2. Nilai Tes Seleksi (0 - 100)</label>
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="bi bi-clipboard2-check"></i></span>
-                                    <input type="number" class="form-control" id="nilai_tes" name="nilai_tes" min="0" max="100" value="<?= (int)($data['nilai_tes'] ?? 0) ?>" placeholder="Contoh: 85">
+                                    <input type="number" class="form-control" id="nilai_tes" name="nilai_tes" min="0" max="100" value="<?= $sudah_dinilai ? (int)$data['nilai_tes'] : '' ?>" placeholder="Belum ada nilai (0 - 100)">
                                 </div>
-                                <div class="form-text small">Masukkan nilai hasil ujian/tes wawancara calon siswa.</div>
+                                <div class="form-text small">
+                                    <?php if ($sudah_dinilai): ?>
+                                        Nilai sudah diinput dan tampil di dashboard siswa.
+                                    <?php elseif ($sudah_tes): ?>
+                                        Siswa sudah mengerjakan tes. Input nilai agar tampil di dashboard siswa.
+                                    <?php else: ?>
+                                        Kosongkan jika siswa belum mengikuti tes seleksi.
+                                    <?php endif; ?>
+                                </div>
                             </div>
 
                             <!-- Status Kelulusan -->
@@ -435,9 +591,6 @@ if (str_starts_with($no_wa, '0')) {
 
                             <!-- Submit Buttons -->
                             <div class="d-grid gap-2">
-                                <button type="submit" name="simpan" class="btn btn-primary fw-semibold py-2">
-                                    <i class="bi bi-save me-1"></i> Simpan Perubahan
-                                </button>
                                 <button type="submit" name="simpan_kembali" value="1" class="btn btn-outline-primary fw-semibold">
                                     <i class="bi bi-check2-all me-1"></i> Simpan & Kembali ke Dashboard
                                 </button>

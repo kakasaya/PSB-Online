@@ -102,7 +102,6 @@ $result_pendaftar = mysqli_query($koneksi, $query_pendaftar);
     <nav class="navbar navbar-expand-lg bg-dark navbar-dark sticky-top shadow-sm no-print">
         <div class="container-fluid px-lg-4">
             <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="dashboard.php">
-                <i class="bi bi-shield-check text-primary fs-4"></i>
                 <span>SDI Plus Nusantara</span>
             </a>
 
@@ -326,8 +325,8 @@ $result_pendaftar = mysqli_query($koneksi, $query_pendaftar);
                                     <!-- Foto Thumbnail -->
                                     <td class="text-center">
                                         <?php if (!empty($row['file_foto'])): ?>
-                                            <a href="../uploads/<?= htmlspecialchars($row['file_foto']) ?>" target="_blank">
-                                                <img src="../uploads/<?= htmlspecialchars($row['file_foto']) ?>" alt="Foto" class="rounded border shadow-sm" style="width: 38px; height: 48px; object-fit: cover;">
+                                            <a href="../lihat_berkas.php?id=<?= $row['id'] ?>&jenis=foto" target="_blank">
+                                                <img src="../lihat_berkas.php?id=<?= $row['id'] ?>&jenis=foto" alt="Foto" class="rounded border shadow-sm" style="width: 38px; height: 48px; object-fit: cover;">
                                             </a>
                                         <?php else: ?>
                                             <div class="rounded border bg-light d-inline-flex align-items-center justify-content-center text-muted" style="width: 38px; height: 48px;">
@@ -395,8 +394,18 @@ $result_pendaftar = mysqli_query($koneksi, $query_pendaftar);
                                     </td>
 
                                     <!-- Nilai Tes -->
+                                    <?php
+                                    $st_tes = $row['status_tes'] ?? 'belum';
+                                    $ada_nilai = ($st_tes === 'dinilai' || (int)($row['nilai_tes'] ?? 0) > 0);
+                                    ?>
                                     <td class="text-center fw-bold">
-                                        <?= (int)($row['nilai_tes'] ?? 0) ?>
+                                        <?php if ($ada_nilai): ?>
+                                            <span><?= (int)$row['nilai_tes'] ?></span>
+                                        <?php elseif ($st_tes === 'sudah'): ?>
+                                            <span class="badge bg-info-subtle text-info-emphasis py-1 px-2">Proses</span>
+                                        <?php else: ?>
+                                            <span class="text-muted small fw-normal">Belum Tes</span>
+                                        <?php endif; ?>
                                     </td>
 
                                     <!-- Status Kelulusan -->

@@ -11,7 +11,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'siswa') {
 }
 
 $user_id = $_SESSION['user_id'];
-$nama_user = $_SESSION['nama_lengkap'] ?? 'Siswa';
+$nama_user = $_SESSION['nama_lengkap'];
 
 // Ambil data user & pendaftaran
 $query = "SELECT u.nama_lengkap, u.email, u.created_at AS tgl_buat_akun, p.* 
@@ -22,6 +22,9 @@ $result = mysqli_query($koneksi, $query);
 $data = mysqli_fetch_assoc($result);
 
 $is_registered = isset($data['no_pendaftaran']);
+$status_tes = $data['status_tes'] ?? 'belum';
+$sudah_dinilai = ($status_tes === 'dinilai' || (int)($data['nilai_tes'] ?? 0) > 0);
+$sudah_tes = ($status_tes === 'sudah' || $sudah_dinilai);
 ?>
 
 <!DOCTYPE html>
@@ -318,8 +321,12 @@ $is_registered = isset($data['no_pendaftaran']);
                                     <span class="badge bg-success-subtle text-success p-2 rounded-circle"><i class="bi bi-trophy-fill fs-5"></i></span>
                                 <?php elseif ($data['status_kelulusan'] === 'tidak_lulus'): ?>
                                     <span class="badge bg-danger-subtle text-danger p-2 rounded-circle"><i class="bi bi-x-circle-fill fs-5"></i></span>
+                                <?php elseif (!$sudah_tes): ?>
+                                    <span class="badge bg-warning-subtle text-warning p-2 rounded-circle"><i class="bi bi-pencil-square fs-5"></i></span>
+                                <?php elseif (!$sudah_dinilai): ?>
+                                    <span class="badge bg-info-subtle text-info p-2 rounded-circle"><i class="bi bi-hourglass-split fs-5"></i></span>
                                 <?php else: ?>
-                                    <span class="badge bg-secondary-subtle text-secondary p-2 rounded-circle"><i class="bi bi-clock fs-5"></i></span>
+                                    <span class="badge bg-primary-subtle text-primary p-2 rounded-circle"><i class="bi bi-clipboard2-check-fill fs-5"></i></span>
                                 <?php endif; ?>
                             </div>
                             <div>
@@ -327,16 +334,31 @@ $is_registered = isset($data['no_pendaftaran']);
                                     <span class="badge bg-success fs-6 fw-semibold px-3 py-2">LULUS SELEKSI</span>
                                     <div class="mt-2">
                                         <small class="text-success fw-bold">Selamat! Anda dinyatakan Lulus.</small>
-                                        <?php if (!empty($data['nilai_tes'])): ?>
-                                            <small class="text-muted d-block">Nilai Tes: <strong><?= (int)$data['nilai_tes'] ?></strong></small>
+                                        <?php if ($sudah_dinilai): ?>
+                                            <small class="text-muted d-block mt-1">Nilai Tes: <strong class="text-dark"><?= (int)$data['nilai_tes'] ?></strong></small>
                                         <?php endif; ?>
                                     </div>
                                 <?php elseif ($data['status_kelulusan'] === 'tidak_lulus'): ?>
                                     <span class="badge bg-danger fs-6 fw-semibold px-3 py-2">TIDAK LULUS</span>
                                     <small class="text-muted d-block mt-2">Mohon maaf, Anda belum memenuhi kualifikasi seleksi.</small>
+                                    <?php if ($sudah_dinilai): ?>
+                                        <small class="text-muted d-block mt-1">Nilai Tes: <strong class="text-dark"><?= (int)$data['nilai_tes'] ?></strong></small>
+                                    <?php endif; ?>
+                                <?php elseif (!$sudah_tes): ?>
+                                    <span class="badge bg-warning text-dark fs-6 fw-semibold px-3 py-2">Belum Tes</span>
+                                    <small class="text-muted d-block mt-2">Silakan ikuti tes seleksi penerimaan siswa baru.</small>
+                                    <a href="../tes.php" class="btn btn-primary btn-sm fw-semibold mt-2">
+                                        <i class="bi bi-pencil-square me-1"></i> Mulai Tes Seleksi
+                                    </a>
+                                <?php elseif (!$sudah_dinilai): ?>
+                                    <span class="badge bg-info text-dark fs-6 fw-semibold px-3 py-2">Masih Proses</span>
+                                    <small class="text-muted d-block mt-2">Tes telah dikerjakan. Menunggu guru menginput nilai dan hasil seleksi.</small>
                                 <?php else: ?>
-                                    <span class="badge bg-secondary fs-6 fw-semibold px-3 py-2">Proses Seleksi</span>
-                                    <small class="text-muted d-block mt-2">Pengumuman seleksi akan diumumkan sesuai jadwal PSB.</small>
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-6 fw-semibold px-3 py-2">Nilai Tersedia</span>
+                                    <div class="mt-2">
+                                        <small class="text-muted d-block">Nilai Tes: <strong class="text-primary fs-6"><?= (int)$data['nilai_tes'] ?></strong></small>
+                                        <small class="text-muted d-block mt-1">Keputusan kelulusan sedang dalam tahap finalisasi panitia.</small>
+                                    </div>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -380,7 +402,7 @@ $is_registered = isset($data['no_pendaftaran']);
                                     <div class="data-label">Tempat, Tanggal Lahir</div>
                                     <div class="data-value">
                                         <?= htmlspecialchars($data['tempat_lahir'] ?: '-') ?>,
-                                        <?= !empty($data['tanggal_lahir']) ? date('d F Y', strtotime($data['tanggal_lahir'])) : '-' ?>
+                                        <?= isset($data['tanggal_lahir']) ? date('d F Y', strtotime($data['tanggal_lahir'])) : '-' ?>
                                     </div>
                                 </div>
                                 <div class="col-sm-6">
@@ -392,7 +414,7 @@ $is_registered = isset($data['no_pendaftaran']);
 
                                 <div class="col-12">
                                     <div class="data-label">Alamat Lengkap</div>
-                                    <div class="data-value"><?= nl2br(htmlspecialchars($data['alamat'] ?: '-')) ?></div>
+                                    <div class="data-value"><?= htmlspecialchars($data['alamat'] ?: '-') ?></div>
                                 </div>
 
                                 <div class="col-12">
@@ -438,18 +460,18 @@ $is_registered = isset($data['no_pendaftaran']);
                         <div class="card-body p-4">
                             <!-- Foto Calon Siswa -->
                             <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3 mb-3">
-                                <?php if (!empty($data['file_foto'])): ?>
-                                    <img src="../uploads/<?= htmlspecialchars($data['file_foto']) ?>" alt="Pas Foto Siswa" class="rounded border shadow-sm" style="width: 70px; height: 95px; object-fit: cover;">
+                                <?php if (isset($data['file_foto'])): ?>
+                                    <img src="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=foto" alt="Pas Foto Siswa" class="rounded border shadow-sm" style="width: 70px; height: 95px; object-fit: cover;">
                                 <?php else: ?>
                                     <div class="rounded border bg-white d-flex align-items-center justify-content-center text-muted" style="width: 70px; height: 95px;">
                                         <i class="bi bi-person-bounding-box fs-2"></i>
                                     </div>
                                 <?php endif; ?>
                                 <div>
-                                    <span class="data-label">Pas Foto Calon Siswa (3x4)</span>
+                                    <span class="data-label">Foto Profil / Pas Foto (3x4)</span>
                                     <div class="mt-1">
-                                        <?php if (!empty($data['file_foto'])): ?>
-                                            <a href="../uploads/<?= htmlspecialchars($data['file_foto']) ?>" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2">
+                                        <?php if (isset($data['file_foto'])): ?>
+                                            <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=foto" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2">
                                                 <i class="bi bi-eye me-1"></i> Lihat Foto
                                             </a>
                                         <?php else: ?>
@@ -467,13 +489,33 @@ $is_registered = isset($data['no_pendaftaran']);
                                         <i class="bi bi-file-earmark-text-fill text-primary fs-5"></i>
                                         <div>
                                             <div class="fw-semibold">Kartu Keluarga (KK)</div>
-                                            <small class="text-muted text-truncate d-inline-block" style="max-width: 180px;">
-                                                <?= htmlspecialchars($data['file_kk'] ?: 'Belum diunggah') ?>
+                                            <small class="text-muted">
+                                                <?= isset($data['file_kk']) && isset($data['file_kk']) ? 'Berkas tersimpan' : 'Belum diunggah' ?>
                                             </small>
                                         </div>
                                     </div>
-                                    <?php if (!empty($data['file_kk'])): ?>
-                                        <a href="../uploads/<?= htmlspecialchars($data['file_kk']) ?>" target="_blank" class="btn btn-sm btn-light border">
+                                    <?php if (isset($data['file_kk'])): ?>
+                                        <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=kk" target="_blank" class="btn btn-sm btn-light border">
+                                            <i class="bi bi-box-arrow-up-right me-1"></i> Buka
+                                        </a>
+                                    <?php else: ?>
+                                        <span class="badge bg-secondary-subtle text-secondary">-</span>
+                                    <?php endif; ?>
+                                </li>
+
+                                <!-- KTP Orang Tua -->
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-person-vcard-fill text-info fs-5"></i>
+                                        <div>
+                                            <div class="fw-semibold">KTP Orang Tua / Wali</div>
+                                            <small class="text-muted">
+                                                <?= isset($data['file_ktp']) ? 'Berkas tersimpan' : 'Belum diunggah' ?>
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <?php if (isset($data['file_ktp'])): ?>
+                                        <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=ktp" target="_blank" class="btn btn-sm btn-light border">
                                             <i class="bi bi-box-arrow-up-right me-1"></i> Buka
                                         </a>
                                     <?php else: ?>
@@ -487,13 +529,13 @@ $is_registered = isset($data['no_pendaftaran']);
                                         <i class="bi bi-file-earmark-person-fill text-success fs-5"></i>
                                         <div>
                                             <div class="fw-semibold">Akta Kelahiran</div>
-                                            <small class="text-muted text-truncate d-inline-block" style="max-width: 180px;">
-                                                <?= htmlspecialchars($data['file_akta'] ?: 'Belum diunggah') ?>
+                                            <small class="text-muted">
+                                                <?= isset($data['file_akta']) ? 'Berkas tersimpan' : 'Belum diunggah' ?>
                                             </small>
                                         </div>
                                     </div>
-                                    <?php if (!empty($data['file_akta'])): ?>
-                                        <a href="../uploads/<?= htmlspecialchars($data['file_akta']) ?>" target="_blank" class="btn btn-sm btn-light border">
+                                    <?php if (isset($data['file_akta'])): ?>
+                                        <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=akta" target="_blank" class="btn btn-sm btn-light border">
                                             <i class="bi bi-box-arrow-up-right me-1"></i> Buka
                                         </a>
                                     <?php else: ?>
@@ -507,13 +549,13 @@ $is_registered = isset($data['no_pendaftaran']);
                                         <i class="bi bi-file-earmark-medical-fill text-warning fs-5"></i>
                                         <div>
                                             <div class="fw-semibold">Ijazah / SKL</div>
-                                            <small class="text-muted text-truncate d-inline-block" style="max-width: 180px;">
-                                                <?= htmlspecialchars($data['file_ijazah'] ?: 'Belum diunggah') ?>
+                                            <small class="text-muted">
+                                                <?= isset($data['file_ijazah']) ? 'Berkas tersimpan' : 'Belum diunggah' ?>
                                             </small>
                                         </div>
                                     </div>
-                                    <?php if (!empty($data['file_ijazah'])): ?>
-                                        <a href="../uploads/<?= htmlspecialchars($data['file_ijazah']) ?>" target="_blank" class="btn btn-sm btn-light border">
+                                    <?php if (isset($data['file_ijazah'])): ?>
+                                        <a href="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=ijazah" target="_blank" class="btn btn-sm btn-light border">
                                             <i class="bi bi-box-arrow-up-right me-1"></i> Buka
                                         </a>
                                     <?php else: ?>

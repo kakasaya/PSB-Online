@@ -10,7 +10,9 @@ $query = "INSERT INTO users (nama_lengkap, email, password, role) VALUES ('$nama
 $result = mysqli_query($koneksi, $query);
 
 if ($result) {
-    echo "Data berhasil disimpan. Silakan masuk ke akun Anda.";
+    header("Location: login.php?pesan='Data berhasil disimpan. Silakan masuk ke akun Anda.'");
+    exit();
 } else {
-    echo "Error: Terjadi kesalahan saat menyimpan data.";
+    header("Location: register.php?error=1");
+    exit();
 }

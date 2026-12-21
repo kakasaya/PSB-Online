@@ -205,7 +205,7 @@ if (!$data) {
             <div class="col-4 d-flex flex-column align-items-center justify-content-start pt-2">
                 <div class="foto-box rounded mb-2">
                     <?php if (!empty($data['file_foto'])): ?>
-                        <img src="../uploads/<?= htmlspecialchars($data['file_foto']) ?>" alt="Pas Foto">
+                        <img src="../lihat_berkas.php?id=<?= $data['id'] ?>&jenis=foto" alt="Pas Foto">
                     <?php else: ?>
                         <div class="text-center p-2 text-muted small">
                             <i class="bi bi-person fs-1 d-block"></i>
@@ -223,7 +223,7 @@ if (!$data) {
                 <h6 class="fw-bold mb-2 small text-uppercase">Petunjuk & Ketentuan Peserta:</h6>
                 <ol class="small mb-0 ps-3 text-secondary">
                     <li>Kartu pendaftaran ini wajib dicetak dan dibawa saat jadwal verifikasi fisik dan tes wawancara.</li>
-                    <li>Membawa berkas asli dan fotokopi (Kartu Keluarga, Akta Kelahiran, dan Ijazah/SKL).</li>
+                    <li>Membawa berkas asli dan fotokopi (Kartu Keluarga, KTP Orang Tua, Akta Kelahiran, dan Ijazah/SKL).</li>
                     <li>Pantau perkembangan seleksi dan pengumuman kelulusan di portal PSB Online: <strong>www.sdiplusnusantara.sch.id</strong>.</li>
                 </ol>
             </div>
